@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Animes Y3N3R</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --rojo: #e50914;
+      --rojo-oscuro: #8b0000;
+      --negro: #0a0a0a;
+      --negro2: #111111;
+      --gris: #1a1a1a;
+      --blanco: #f0f0f0;
+      --glow-rojo: 0 0 12px #e50914, 0 0 30px #e5091466;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--negro);
+      color: var(--blanco);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* BG animado */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 10% 20%, #e5091415 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 80%, #8b000020 0%, transparent 50%);
+      z-index: 0;
+      pointer-events: none;
+      animation: bgPulse 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgPulse {
+      from { opacity: 0.6; }
+      to   { opacity: 1; }
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 18px 20px 14px;
+      background: linear-gradient(180deg, #000 0%, transparent 100%);
+      border-bottom: 2px solid var(--rojo);
+      box-shadow: 0 2px 20px #e5091440;
+      text-align: center;
+    }
+
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.8rem, 7vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .logo .a  { color: var(--rojo); text-shadow: var(--glow-rojo); }
+    .logo .n  { color: var(--blanco); }
+    .logo .i  { color: var(--rojo); text-shadow: var(--glow-rojo); animation: flicker 3s infinite; }
+    .logo .me { color: var(--blanco); }
+    .logo .s  { color: var(--rojo); text-shadow: var(--glow-rojo); }
+    .logo .space { color: var(--blanco); }
+    .logo .y  { color: var(--rojo); text-shadow: var(--glow-rojo); font-size: 1.15em; }
+    .logo .num { color: var(--blanco); font-size: 0.85em; opacity: 0.85; }
+    .logo .n2 { color: var(--rojo); text-shadow: var(--glow-rojo); font-size: 1.15em; }
+    .logo .er { color: var(--blanco); }
+
+    @keyframes flicker {
+      0%,95%,100% { opacity: 1; }
+      96%          { opacity: 0.3; }
+      97%          { opacity: 1; }
+      98%          { opacity: 0.5; }
+    }
+
+    .tagline {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 6px;
+      color: #666;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      background: var(--negro2);
+      border-bottom: 1px solid #222;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: #888;
+      text-decoration: none;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      transition: all 0.25s;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--rojo);
+      border-color: var(--rojo);
+      text-shadow: var(--glow-rojo);
+      background: #e5091410;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      z-index: 5;
+      padding: 30px 16px 20px;
+      text-align: center;
+    }
+
+    .hero h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.4rem, 5vw, 2.2rem);
+      letter-spacing: 3px;
+      color: var(--blanco);
+      margin-bottom: 6px;
+    }
+
+    .hero h2 span { color: var(--rojo); }
+
+    .hero p {
+      font-size: 0.85rem;
+      color: #777;
+      letter-spacing: 1px;
+    }
+
+    /* ===== SECCIÓN TITULO ===== */
+    .section-title {
+      position: relative;
+      z-index: 5;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 4px;
+      color: var(--blanco);
+      padding: 0 16px;
+      margin: 24px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--rojo), transparent);
+    }
+
+    .section-title .dot { color: var(--rojo); }
+
+    /* ===== GRID DE ANIMES ===== */
+    .anime-grid {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 0 12px;
+    }
+
+    @media (min-width: 500px) {
+      .anime-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .anime-card {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #222;
+      background: var(--gris);
+      cursor: pointer;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      aspect-ratio: 2/3;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .anime-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--rojo);
+      box-shadow: var(--glow-rojo);
+    }
+
+    .anime-card .thumb {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+
+    .anime-card .overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 8px;
+      background: linear-gradient(0deg, #000e 60%, transparent);
+    }
+
+    .anime-card .title {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: var(--blanco);
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+
+    .anime-card .genre {
+      font-size: 0.6rem;
+      color: var(--rojo);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .badge-new {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      background: var(--rojo);
+      color: #fff;
+      font-size: 0.55rem;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 2px;
+      letter-spacing: 1px;
+      z-index: 3;
+    }
+
+    /* Colores de fondo por anime */
+    .c1 { background: linear-gradient(135deg, #1a0505, #3d0000); }
+    .c2 { background: linear-gradient(135deg, #050d1a, #001133); }
+    .c3 { background: linear-gradient(135deg, #0d0d0d, #2a0a2a); }
+    .c4 { background: linear-gradient(135deg, #0a1a0a, #001a00); }
+    .c5 { background: linear-gradient(135deg, #1a1000, #332200); }
+    .c6 { background: linear-gradient(135deg, #1a0510, #3d001a); }
+
+    /* ===== DESTACADO ===== */
+    .featured {
+      position: relative;
+      z-index: 5;
+      margin: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--rojo);
+      background: linear-gradient(135deg, #1a0000, #0d0d0d);
+      box-shadow: var(--glow-rojo);
+      padding: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .featured .icon { font-size: 3rem; flex-shrink: 0; }
+
+    .featured .info h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      color: var(--blanco);
+    }
+
+    .featured .info p {
+      font-size: 0.75rem;
+      color: #888;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .featured .info .tag {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--rojo);
+      color: #fff;
+      font-size: 0.6rem;
+      font-family: 'Orbitron', monospace;
+      padding: 3px 8px;
+      border-radius: 2px;
+      letter-spacing: 2px;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      position: relative;
+      z-index: 5;
+      margin-top: 40px;
+      padding: 20px;
+      text-align: center;
+      border-top: 1px solid #1a1a1a;
+    }
+
+    footer .logo-sm {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--rojo);
+      letter-spacing: 3px;
+      text-shadow: var(--glow-rojo);
+    }
+
+    footer p {
+      font-size: 0.65rem;
+      color: #333;
+      margin-top: 6px;
+      letter-spacing: 2px;
+    }
+
+    /* ===== SCAN LINES efecto ===== */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <span class="a">A</span><span class="n">N</span><span class="i">I</span><span class="me">ME</span><span class="s">S</span>
+      <span class="space"> </span>
+      <span class="y">Y</span><span class="num">3</span><span class="n2">N</span><span class="num">3</span><span class="er">R</span>
+    </div>
+    <div class="tagline">Tu portal de anime &bull; Siempre activo</div>
+  </header>
+
+  <nav>
+    <a href="#" class="active">Inicio</a>
+    <a href="#">Populares</a>
+    <a href="#">Nuevos</a>
+    <a href="#">Géneros</a>
+    <a href="#">Contacto</a>
+  </nav>
+
+  <section class="hero">
+    <h2>Bienvenido a <span>Animes Y3N3R</span></h2>
+    <p>Los mejores animes, siempre disponibles para ti</p>
+  </section>
+
+  <!-- DESTACADO -->
+  <div class="section-title"><span class="dot">▸</span> DESTACADO</div>
+  <div class="featured">
+    <div class="icon">⚡</div>
+    <div class="info">
+      <h3>Demon Slayer</h3>
+      <p>Tanjiro se convierte en cazador de demonios para salvar a su hermana transformada. Acción épica y animación increíble.</p>
+      <span class="tag">★ TOP #1</span>
+    </div>
+  </div>
+
+  <!-- POPULARES -->
+  <div class="section-title"><span class="dot">▸</span> POPULARES</div>
+  <div class="anime-grid">
+
+    <div class="anime-card c1">
+      <div class="thumb">🗡️</div>
+      <span class="badge-new">NEW</span>
+      <div class="overlay">
+        <div class="title">Attack on Titan</div>
+        <div class="genre">Acción · Drama</div>
+      </div>
+    </div>
+
+    <div class="anime-card c2">
+      <div class="thumb">🌀</div>
+      <div class="overlay">
+        <div class="title">Jujutsu Kaisen</div>
+        <div class="genre">Sobrenatural</div>
+      </div>
+    </div>
+
+    <div class="anime-card c3">
+      <div class="thumb">👊</div>
+      <div class="overlay">
+        <div class="title">One Piece</div>
+        <div class="genre">Aventura</div>
+      </div>
+    </div>
+
+    <div class="anime-card c4">
+      <div class="thumb">🍃</div>
+      <span class="badge-new">NEW</span>
+      <div class="overlay">
+        <div class="title">Naruto Shippuden</div>
+        <div class="genre">Ninja · Acción</div>
+      </div>
+    </div>
+
+    <div class="anime-card c5">
+      <div class="thumb">⚔️</div>
+      <div class="overlay">
+        <div class="title">Bleach TYBW</div>
+        <div class="genre">Espiritual</div>
+      </div>
+    </div>
+
+    <div class="anime-card c6">
+      <div class="thumb">🔮</div>
+      <div class="overlay">
+        <div class="title">Dragon Ball Z</div>
+        <div class="genre">Clásico</div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="logo-sm">ANIMES Y3N3R</div>
+    <p>© 2026 · Hecho con ❤️ para los fans del anime</p>
+  </footer>
+
+</body>
+</html>

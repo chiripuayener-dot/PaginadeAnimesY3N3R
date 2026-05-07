@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin — Anime Y3N3R</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --r:#e50914;--r2:#8b0000;--bg:#080808;--bg2:#111;--bg3:#1a1a1a;
+  --w:#f0f0f0;--g:#555;--glow:0 0 12px #e50914,0 0 30px #e5091450;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--w);font-family:'Rajdhani',sans-serif;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;top:0;left:-280px;width:280px;height:100vh;
+  background:linear-gradient(180deg,#0d0000,#0a0a0a);
+  border-right:1px solid var(--r2);z-index:1000;
+  transition:left .35s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+}
+.sidebar.open{left:0;box-shadow:4px 0 40px #e5091430;}
+.sidebar-header{
+  padding:24px 20px 16px;
+  border-bottom:1px solid #1a1a1a;
+}
+.sidebar-logo{
+  font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:900;
+  letter-spacing:3px;
+}
+.sidebar-logo .y{color:var(--r);text-shadow:var(--glow);}
+.sidebar-sub{font-size:0.65rem;color:var(--g);letter-spacing:3px;margin-top:4px;}
+.sidebar-menu{flex:1;padding:16px 0;overflow-y:auto;}
+.sidebar-item{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 20px;cursor:pointer;
+  font-weight:600;font-size:0.9rem;letter-spacing:1px;
+  color:#888;border-left:3px solid transparent;
+  transition:all .2s;
+}
+.sidebar-item:hover,.sidebar-item.active{
+  color:var(--w);background:#e509140d;
+  border-left-color:var(--r);
+}
+.sidebar-item .icon{font-size:1.2rem;width:24px;text-align:center;}
+.overlay{
+  position:fixed;inset:0;background:#000a;z-index:999;
+  display:none;backdrop-filter:blur(2px);
+}
+.overlay.show{display:block;}
+
+/* HEADER */
+header{
+  position:sticky;top:0;z-index:100;
+  background:linear-gradient(90deg,#0d0000,#080808);
+  border-bottom:2px solid var(--r);
+  box-shadow:0 2px 30px #e5091430;
+  padding:14px 16px;
+  display:flex;align-items:center;gap:14px;
+}
+.menu-btn{
+  background:none;border:1px solid #333;
+  color:var(--w);padding:8px 10px;border-radius:4px;
+  cursor:pointer;font-size:1.2rem;transition:all .2s;flex-shrink:0;
+}
+.menu-btn:hover{border-color:var(--r);color:var(--r);}
+.header-logo{
+  font-family:'Orbitron',monospace;font-weight:900;
+  font-size:clamp(1rem,4vw,1.5rem);letter-spacing:3px;
+}
+.header-logo .y{color:var(--r);text-shadow:var(--glow);}
+.admin-badge{
+  margin-left:auto;background:var(--r);
+  font-size:0.6rem;font-family:'Orbitron',monospace;
+  padding:3px 8px;border-radius:2px;letter-spacing:2px;
+  font-weight:700;flex-shrink:0;
+}
+
+/* MAIN */
+main{padding:20px 16px;max-width:700px;margin:0 auto;}
+
+/* PANELS */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* FORM */
+.form-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1.8rem;
+  letter-spacing:4px;margin-bottom:20px;
+  border-left:4px solid var(--r);padding-left:12px;
+}
+.form-group{margin-bottom:14px;}
+.form-group label{
+  display:block;font-size:0.7rem;letter-spacing:2px;
+  color:var(--g);text-transform:uppercase;margin-bottom:6px;
+}
+.form-group input,.form-group select{
+  width:100%;background:var(--bg3);border:1px solid #2a2a2a;
+  color:var(--w);padding:13px 14px;border-radius:5px;
+  font-family:'Rajdhani',sans-serif;font-size:0.95rem;
+  transition:border-color .2s;outline:none;
+}
+.form-group input:focus,.form-group select:focus{
+  border-color:var(--r);box-shadow:0 0 0 2px #e5091420;
+}
+.form-group select option{background:var(--bg2);}
+
+/* SECCION BOTONES */
+.seccion-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.sec-btn{
+  padding:8px 14px;border:1px solid #333;background:transparent;
+  color:#888;border-radius:4px;cursor:pointer;
+  font-family:'Rajdhani',sans-serif;font-size:0.8rem;
+  font-weight:600;letter-spacing:1px;transition:all .2s;
+}
+.sec-btn.on{border-color:var(--r);color:var(--r);background:#e5091415;}
+
+/* IDIOMA */
+.idioma-grid{display:flex;gap:10px;flex-wrap:wrap;}
+.flag-btn{
+  width:48px;height:48px;border-radius:50%;
+  border:3px solid transparent;cursor:pointer;
+  font-size:1.6rem;display:flex;align-items:center;justify-content:center;
+  background:var(--bg3);transition:all .2s;
+}
+.flag-btn.selected{border-color:var(--r);box-shadow:var(--glow);}
+
+/* FILE */
+.file-drop{
+  border:2px dashed #333;border-radius:6px;padding:20px;
+  text-align:center;cursor:pointer;transition:all .2s;
+  background:var(--bg3);
+}
+.file-drop:hover{border-color:var(--r);background:#e5091408;}
+.file-drop p{font-size:0.85rem;color:var(--g);}
+.file-preview{
+  width:100%;height:160px;object-fit:cover;
+  border-radius:6px;margin-top:10px;display:none;
+}
+
+/* BTN */
+.btn-publish{
+  width:100%;padding:16px;background:var(--r);
+  border:none;color:#fff;font-family:'Orbitron',monospace;
+  font-size:0.9rem;font-weight:700;letter-spacing:3px;
+  border-radius:5px;cursor:pointer;transition:all .3s;
+  margin-top:8px;
+}
+.btn-publish:hover{background:#ff1a24;box-shadow:var(--glow);transform:translateY(-1px);}
+.btn-publish:active{transform:translateY(0);}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:var(--r);color:#fff;padding:12px 24px;border-radius:6px;
+  font-family:'Orbitron',monospace;font-size:0.75rem;letter-spacing:2px;
+  z-index:9999;transition:transform .4s;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* LISTA ANIMES EN ADMIN */
+.anime-list-admin{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px;}
+.anime-admin-card{
+  background:var(--bg3);border:1px solid #222;border-radius:6px;
+  overflow:hidden;cursor:pointer;transition:all .2s;
+}
+.anime-admin-card:hover{border-color:var(--r);}
+.anime-admin-card img{width:100%;height:120px;object-fit:cover;display:block;}
+.anime-admin-card .info{padding:8px;}
+.anime-admin-card .name{font-weight:700;font-size:0.85rem;}
+.anime-admin-card .meta{font-size:0.65rem;color:var(--g);margin-top:2px;}
+.anime-admin-card .count{
+  font-size:0.7rem;color:var(--r);margin-top:4px;
+  font-family:'Orbitron',monospace;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;inset:0;background:#000c;z-index:2000;
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal.open{display:flex;}
+.modal-box{
+  background:var(--bg2);border:1px solid var(--r);border-radius:8px;
+  width:100%;max-width:400px;max-height:80vh;overflow-y:auto;
+  box-shadow:var(--glow);
+}
+.modal-header{
+  padding:16px;border-bottom:1px solid #222;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:3px;}
+.modal-close{background:none;border:none;color:var(--g);font-size:1.4rem;cursor:pointer;}
+.modal-body{padding:16px;}
+.modal-item{
+  display:flex;gap:10px;padding:10px 0;
+  border-bottom:1px solid #1a1a1a;align-items:center;
+}
+.modal-item:last-child{border:none;}
+.modal-item .mi-info{flex:1;}
+.modal-item .mi-name{font-weight:700;font-size:0.85rem;}
+.modal-item .mi-meta{font-size:0.7rem;color:var(--g);margin-top:2px;}
+.modal-item .mi-val{
+  font-family:'Orbitron',monospace;font-size:1.1rem;
+  color:var(--r);font-weight:700;
+}
+.empty-state{text-align:center;color:var(--g);padding:30px;font-size:0.85rem;}
+
+/* CONFIG SUPABASE */
+.config-box{
+  background:var(--bg3);border:1px solid #333;border-radius:6px;
+  padding:16px;margin-bottom:20px;
+}
+.config-box h3{font-size:0.8rem;letter-spacing:2px;color:var(--g);margin-bottom:12px;}
+.config-status{
+  display:flex;align-items:center;gap:8px;
+  font-size:0.8rem;margin-top:10px;
+}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#555;}
+.status-dot.ok{background:#22c55e;box-shadow:0 0 8px #22c55e;}
+.status-dot.err{background:var(--r);box-shadow:var(--glow);}
+</style>
+</head>
+<body>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">ANIME <span class="y">Y3N3R</span></div>
+    <div class="sidebar-sub">PANEL ADMIN</div>
+  </div>
+  <div class="sidebar-menu">
+    <div class="sidebar-item active" onclick="showPanel('publish')">
+      <span class="icon">📤</span> Publicar Anime
+    </div>
+    <div class="sidebar-item" onclick="showPanel('comments')">
+      <span class="icon">💬</span> Ver Comentarios
+    </div>
+    <div class="sidebar-item" onclick="showPanel('ratings')">
+      <span class="icon">⭐</span> Ver Valoraciones
+    </div>
+    <div class="sidebar-item" onclick="showPanel('likes')">
+      <span class="icon">❤️</span> Ver Likes
+    </div>
+    <div class="sidebar-item" onclick="showPanel('config')">
+      <span class="icon">⚙️</span> Configuración
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+  <div class="header-logo">ANIME <span class="y">Y3N3R</span></div>
+  <div class="admin-badge">ADMIN</div>
+</header>
+
+<main>
+
+  <!-- PANEL: PUBLICAR -->
+  <div class="panel active" id="panel-publish">
+    <div class="form-title">Publicar Anime</div>
+
+    <div class="form-group">
+      <label>Nombre del Anime</label>
+      <input type="text" id="inp-nombre" placeholder="Ej: Solo Leveling"/>
+    </div>
+    <div class="form-group">
+      <label>Temporada</label>
+      <input type="text" id="inp-temporada" placeholder="Ej: Temporada 1"/>
+    </div>
+    <div class="form-group">
+      <label>Categoría</label>
+      <input type="text" id="inp-categoria" placeholder="Ej: Acción, Romance, Shonen..."/>
+    </div>
+    <div class="form-group">
+      <label>Número de Episodio</label>
+      <input type="number" id="inp-episodio" placeholder="Ej: 1" min="1"/>
+    </div>
+
+    <div class="form-group">
+      <label>Imagen de Portada (URL)</label>
+      <input type="text" id="inp-portada" placeholder="https://..." oninput="previewImage()"/>
+      <img id="img-preview" class="file-preview"/>
+    </div>
+
+    <div class="form-group">
+      <label>Link StreamTape (para ver el episodio)</label>
+      <input type="text" id="inp-stream" placeholder="https://streamtape.com/v/..."/>
+    </div>
+    <div class="form-group">
+      <label>Link de Descarga</label>
+      <input type="text" id="inp-descarga" placeholder="https://..."/>
+    </div>
+
+    <div class="form-group">
+      <label>Sección donde aparecerá</label>
+      <div class="seccion-btns">
+        <button class="sec-btn on" onclick="toggleSec(this,'populares')">🔥 Populares</button>
+        <button class="sec-btn" onclick="toggleSec(this,'estreno')">🎬 Estreno</button>
+        <button class="sec-btn" onclick="toggleSec(this,'nuevos')">✨ Nuevos</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Selecciona Idioma</label>
+      <div class="idioma-grid">
+        <div class="flag-btn selected" onclick="selectFlag(this,'🇪🇸','es')" title="Español">🇪🇸</div>
+        <div class="flag-btn" onclick="selectFlag(this,'🇲🇽','mx')" title="México">🇲🇽</div>
+        <div class="flag-btn" onclick="selectFlag(this,'🇯🇵','jp')" title="Japonés">🇯🇵</div>
+        <div class="flag-btn" onclick="selectFlag(this,'🇺🇸','en')" title="Inglés">🇺🇸</div>
+        <div class="flag-btn" onclick="selectFlag(this,'🇮🇳','in')" title="Hindú">🇮🇳</div>
+      </div>
+    </div>
+
+    <button class="btn-publish" onclick="publicarAnime()">📤 PUBLICAR ANIME</button>
+  </div>
+
+  <!-- PANEL: COMENTARIOS -->
+  <div class="panel" id="panel-comments">
+    <div class="form-title">Comentarios</div>
+    <p style="color:var(--g);font-size:0.85rem;margin-bottom:16px;">Selecciona un anime para ver sus comentarios</p>
+    <div class="anime-list-admin" id="list-comments"></div>
+  </div>
+
+  <!-- PANEL: VALORACIONES -->
+  <div class="panel" id="panel-ratings">
+    <div class="form-title">Valoraciones</div>
+    <p style="color:var(--g);font-size:0.85rem;margin-bottom:16px;">Selecciona un anime para ver su valoración</p>
+    <div class="anime-list-admin" id="list-ratings"></div>
+  </div>
+
+  <!-- PANEL: LIKES -->
+  <div class="panel" id="panel-likes">
+    <div class="form-title">Likes</div>
+    <p style="color:var(--g);font-size:0.85rem;margin-bottom:16px;">Selecciona un anime para ver sus likes</p>
+    <div class="anime-list-admin" id="list-likes"></div>
+  </div>
+
+  <!-- PANEL: CONFIG -->
+  <div class="panel" id="panel-config">
+    <div class="form-title">Configuración</div>
+    <div class="config-box">
+      <h3>🔗 CONEXIÓN SUPABASE</h3>
+      <div class="form-group">
+        <label>URL del Proyecto</label>
+        <input type="text" id="cfg-url" placeholder="https://xxxxx.supabase.co"/>
+      </div>
+      <div class="form-group">
+        <label>Anon Key</label>
+        <input type="text" id="cfg-key" placeholder="eyJhbGciOiJIUzI1NiIs..."/>
+      </div>
+      <button class="btn-publish" style="margin-top:0" onclick="saveConfig()">💾 GUARDAR CONFIGURACIÓN</button>
+      <div class="config-status">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text" style="color:var(--g)">Sin configurar</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL GENÉRICO -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Info</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- CONFIG ----
+let SUPA_URL = localStorage.getItem('supa_url')||'https://uwuayxznavlagbfzusbl.supabase.co';
+let SUPA_KEY = localStorage.getItem('supa_key')||'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV3dWF5eHpuYXZsYWdiZnp1c2JsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxODA4ODMsImV4cCI6MjA5Mzc1Njg4M30.5LOtCTdls4han7wRdvzF2jJgAet7z6PRAKQUiCnLpsk';
+let supabase = null;
+let selectedFlag = '🇪🇸';
+let selectedSecciones = ['populares'];
+
+function initSupabase(){
+  if(!SUPA_URL||!SUPA_KEY) return;
+  try{
+    supabase = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+    document.getElementById('status-dot').className='status-dot ok';
+    document.getElementById('status-text').textContent='Conectado ✓';
+  }catch(e){
+    document.getElementById('status-dot').className='status-dot err';
+    document.getElementById('status-text').textContent='Error de conexión';
+  }
+}
+
+function saveConfig(){
+  SUPA_URL = document.getElementById('cfg-url').value.trim();
+  SUPA_KEY = document.getElementById('cfg-key').value.trim();
+  localStorage.setItem('supa_url', SUPA_URL);
+  localStorage.setItem('supa_key', SUPA_KEY);
+  initSupabase();
+  showToast('¡Configuración guardada!');
+}
+
+// Pre-fill config fields
+window.addEventListener('load',()=>{
+  document.getElementById('cfg-url').value = SUPA_URL;
+  document.getElementById('cfg-key').value = SUPA_KEY;
+  initSupabase();
+});
+
+// ---- SIDEBAR ----
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ---- PANELS ----
+function showPanel(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  closeSidebar();
+  if(name==='comments') loadAnimeList('list-comments','comments');
+  if(name==='ratings')  loadAnimeList('list-ratings','ratings');
+  if(name==='likes')    loadAnimeList('list-likes','likes');
+}
+
+// ---- FLAGS ----
+function selectFlag(el, flag, code){
+  document.querySelectorAll('.flag-btn').forEach(f=>f.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFlag = flag;
+}
+
+// ---- SECCIONES ----
+function toggleSec(el, sec){
+  el.classList.toggle('on');
+  if(el.classList.contains('on')){
+    if(!selectedSecciones.includes(sec)) selectedSecciones.push(sec);
+  } else {
+    selectedSecciones = selectedSecciones.filter(s=>s!==sec);
+  }
+}
+
+// ---- PREVIEW IMAGEN ----
+function previewImage(){
+  const url = document.getElementById('inp-portada').value;
+  const img = document.getElementById('img-preview');
+  if(url){ img.src=url; img.style.display='block'; }
+  else { img.style.display='none'; }
+}
+
+// ---- PUBLICAR ----
+async function publicarAnime(){
+  if(!supabase){ showToast('⚠️ Configura Supabase primero'); showPanel('config'); return; }
+  const nombre = document.getElementById('inp-nombre').value.trim();
+  const temporada = document.getElementById('inp-temporada').value.trim();
+  const categoria = document.getElementById('inp-categoria').value.trim();
+  const episodio = parseInt(document.getElementById('inp-episodio').value);
+  const portada = document.getElementById('inp-portada').value.trim();
+  const stream = document.getElementById('inp-stream').value.trim();
+  const descarga = document.getElementById('inp-descarga').value.trim();
+
+  if(!nombre||!temporada||!categoria||!episodio||!stream){
+    showToast('⚠️ Completa todos los campos'); return;
+  }
+
+  // Buscar si el anime ya existe
+  let { data: existing } = await supabase
+    .from('animes')
+    .select('id')
+    .eq('nombre', nombre)
+    .eq('temporada', temporada)
+    .single();
+
+  let animeId;
+  if(existing){
+    animeId = existing.id;
+  } else {
+    const { data: newAnime, error } = await supabase
+      .from('animes')
+      .insert({ nombre, temporada, categoria, portada_url:portada, seccion: selectedSecciones.join(',') })
+      .select().single();
+    if(error){ showToast('❌ Error al guardar'); return; }
+    animeId = newAnime.id;
+  }
+
+  // Insertar episodio
+  const { error: epErr } = await supabase
+    .from('episodios')
+    .insert({ anime_id: animeId, numero: episodio, idioma: selectedFlag, streamtape_url: stream, descarga_url: descarga });
+
+  if(epErr){ showToast('❌ Error al guardar episodio'); return; }
+
+  showToast('✅ ¡Anime publicado!');
+  // Limpiar form
+  ['inp-nombre','inp-temporada','inp-categoria','inp-episodio','inp-portada','inp-stream','inp-descarga']
+    .forEach(id=>document.getElementById(id).value='');
+  document.getElementById('img-preview').style.display='none';
+}
+
+// ---- CARGAR LISTA DE ANIMES ----
+async function loadAnimeList(containerId, type){
+  if(!supabase){ document.getElementById(containerId).innerHTML='<p class="empty-state">Configura Supabase primero</p>'; return; }
+  const { data: animes } = await supabase.from('animes').select('id,nombre,portada_url,categoria');
+  const container = document.getElementById(containerId);
+  if(!animes||!animes.length){ container.innerHTML='<p class="empty-state">No hay animes publicados</p>'; return; }
+  container.innerHTML = animes.map(a=>`
+    <div class="anime-admin-card" onclick="showDetail('${a.id}','${a.nombre}','${type}')">
+      <img src="${a.portada_url||''}" onerror="this.style.background='#1a1a1a';this.style.height='80px'"/>
+      <div class="info">
+        <div class="name">${a.nombre}</div>
+        <div class="meta">${a.categoria}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---- SHOW DETAIL MODAL ----
+async function showDetail(animeId, animeName, type){
+  if(!supabase) return;
+  document.getElementById('modal-title').textContent = animeName;
+  document.getElementById('modal-body').innerHTML = '<p class="empty-state">Cargando...</p>';
+  document.getElementById('modal').classList.add('open');
+
+  if(type==='comments'){
+    const { data } = await supabase.from('comentarios').select('*').eq('anime_id', animeId).order('created_at',{ascending:false});
+    if(!data||!data.length){ document.getElementById('modal-body').innerHTML='<p class="empty-state">Sin comentarios aún</p>'; return; }
+    document.getElementById('modal-body').innerHTML = data.map(c=>`
+      <div class="modal-item">
+        <div class="mi-info">
+          <div class="mi-name">${c.nombre} <span style="color:var(--g);font-size:0.7rem">${c.correo}</span></div>
+          <div class="mi-meta">${c.texto}</div>
+          <div class="mi-meta" style="margin-top:4px">${new Date(c.created_at).toLocaleDateString()}</div>
+        </div>
+      </div>`).join('');
+  }
+  else if(type==='ratings'){
+    const { data } = await supabase.from('votos').select('nombre,correo,valor').eq('anime_id', animeId);
+    if(!data||!data.length){ document.getElementById('modal-body').innerHTML='<p class="empty-state">Sin valoraciones aún</p>'; return; }
+    const total = data.reduce((s,v)=>s+v.valor,0);
+    const avg = (total/data.length).toFixed(1);
+    document.getElementById('modal-body').innerHTML = `
+      <div style="text-align:center;padding:16px 0;border-bottom:1px solid #222;margin-bottom:12px">
+        <div style="font-family:'Orbitron',monospace;font-size:2.5rem;color:var(--r);text-shadow:var(--glow)">${avg}</div>
+        <div style="color:var(--g);font-size:0.75rem;margin-top:4px">${data.length} votos</div>
+      </div>
+      ${data.map(v=>`<div class="modal-item"><div class="mi-info"><div class="mi-name">${v.nombre}</div><div class="mi-meta">${v.correo}</div></div><div class="mi-val">${v.valor}⭐</div></div>`).join('')}`;
+  }
+  else if(type==='likes'){
+    const { count } = await supabase.from('likes').select('*',{count:'exact',head:true}).eq('anime_id', animeId);
+    document.getElementById('modal-body').innerHTML = `
+      <div style="text-align:center;padding:24px">
+        <div style="font-size:3rem">❤️</div>
+        <div style="font-family:'Orbitron',monospace;font-size:2.5rem;color:var(--r);text-shadow:var(--glow);margin-top:8px">${count||0}</div>
+        <div style="color:var(--g);font-size:0.8rem;margin-top:4px">likes totales</div>
+      </div>`;
+  }
+}
+
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+// ---- TOAST ----
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
